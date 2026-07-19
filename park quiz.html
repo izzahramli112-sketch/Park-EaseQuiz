@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parks Trivia Quiz</title>
+<style>
+  :root {
+    --green-dark: #1b4332;
+    --green-mid: #2d6a4f;
+    --green-light: #74c69d;
+    --cream: #f8f6f0;
+    --accent: #d68c45;
+    --wrong: #e63946;
+    --correct: #2d6a4f;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .card {
+    background: var(--cream);
+    border-radius: 16px;
+    max-width: 560px;
+    width: 100%;
+    padding: 36px 32px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  }
+
+  h1 {
+    text-align: center;
+    color: var(--green-dark);
+    margin-top: 0;
+    font-size: 1.8em;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #555;
+    margin-bottom: 24px;
+  }
+
+  .progress-bar {
+    background: #ddd;
+    border-radius: 10px;
+    height: 10px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    background: var(--green-light);
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .question-text {
+    font-size: 1.25em;
+    color: var(--green-dark);
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option-btn {
+    background: white;
+    border: 2px solid #e0ddd3;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 1em;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #333;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--green-light);
+    background: #f0faf5;
+  }
+
+  .option-btn.correct {
+    background: #d8f3dc;
+    border-color: var(--correct);
+    color: var(--green-dark);
+    font-weight: 600;
+  }
+
+  .option-btn.wrong {
+    background: #fde2e2;
+    border-color: var(--wrong);
+    color: #7a1f1f;
+    font-weight: 600;
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+  }
+
+  .next-btn, .restart-btn {
+    margin-top: 24px;
+    width: 100%;
+    padding: 14px;
+    background: var(--green-dark);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1em;
+    cursor: pointer;
+    display: none;
+  }
+
+  .next-btn:hover, .restart-btn:hover {
+    background: var(--green-mid);
+  }
+
+  .score-screen {
+    text-align: center;
+    display: none;
+  }
+
+  .score-screen h2 {
+    color: var(--green-dark);
+    font-size: 2em;
+    margin-bottom: 6px;
+  }
+
+  .score-num {
+    font-size: 3.5em;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 10px 0;
+  }
+
+  .score-message {
+    font-size: 1.1em;
+    color: #444;
+    margin-bottom: 10px;
+  }
+
+  .quiz-counter {
+    text-align: right;
+    color: #777;
+    font-size: 0.9em;
+    margin-bottom: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div id="quiz-screen">
+    <h1>🌳 Brunei Parks Trivia Quiz</h1>
+    <p class="subtitle">Test your knowledge of parks in Brunei!</p>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="quiz-counter" id="counter">Question 1 of 10</div>
+    <div class="question-text" id="questionText"></div>
+    <div class="options" id="options"></div>
+    <button class="next-btn" id="nextBtn">Next Question →</button>
+  </div>
+
+  <div class="score-screen" id="scoreScreen">
+    <h2>Quiz Complete!</h2>
+    <div class="score-num" id="scoreNum"></div>
+    <p class="score-message" id="scoreMessage"></p>
+    <button class="restart-btn" id="restartBtn" style="display:inline-block;">Try Again</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Which Brunei park is known for its beautiful riverside views and is located near the Omar Ali Saifuddien Mosque?",
+    options: ["Petagon Park", "Mahkota Jubli Emas Park", "Eco Corridor", "Bukit Shahbandar Forest Park"],
+    answer: 1
+  },
+  {
+    q: "Where is Petagon Park located?",
+    options: ["Jerudong", "Bandar Seri Begawan, Brunei Muara District", "Tutong", "Kuala Belait"],
+    answer: 1
+  },
+  {
+    q: "Bukit Shahbandar Forest Recreation Park is located in which area?",
+    options: ["Kampong Ayer", "Jerudong", "Bandar Seri Begawan city center", "Kuala Belait town"],
+    answer: 1
+  },
+  {
+    q: "Which park is famous for its challenging hills and is often used for fitness training?",
+    options: ["Bukit Shahbandar Forest Park", "Petagon Park", "Eco Corridor", "Mahkota Jubli Emas Park"],
+    answer: 0
+  },
+  {
+    q: "Mahkota Jubli Emas Park was inaugurated to celebrate:",
+    options: ["Brunei's independence", "The Sultan's Golden Jubilee", "The opening of the capital city", "The establishment of ASEAN"],
+    answer: 1
+  },
+  {
+    q: "Which Park is located in Jerudong and is known for its recreational facilities?",
+    options: ["Petagon Park", "Bukit Shahbandar Forest Park", "Eco Corridor", "Mahkota Jubli Emas Park"],
+    answer: 1
+  },
+  {
+    q: "Bukit Shahbandar Forest Park is best described as:",
+    options: ["A riverside promenade", "A forest reserve with hiking trails", "A children's amusement park", "A shopping complex"],
+    answer: 1
+  },
+  {
+    q: "The Eco Corridor connects which two key areas in Bandar Seri Begawan?",
+    options: ["Gadong and Kiulap", "The Royal Wharf and Mahkota Jubli Emas Park", "Jerudong and Tutong", "The airport and city center"],
+    answer: 1
+  },
+  {
+    q: "Which Park offers panoramic views of the Brunei River and is a popular spot for evening walks?",
+    options: ["Mahkota Jubli Emas Park", "Petagon Park", "Bukit Shahbandar Forest Park", "Eco Corridor"],
+    answer: 0
+  },
+  {
+    q: "Petagon Park is especially known for hosting:",
+    options: ["Cultural festivals", "Family picnics and leisure activities", "International conferences", "Wildlife conservation programs"],
+    answer: 1
+  }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+const questionText = document.getElementById('questionText');
+const optionsDiv = document.getElementById('options');
+const nextBtn = document.getElementById('nextBtn');
+const counter = document.getElementById('counter');
+const progressFill = document.getElementById('progressFill');
+const quizScreen = document.getElementById('quiz-screen');
+const scoreScreen = document.getElementById('scoreScreen');
+const scoreNum = document.getElementById('scoreNum');
+const scoreMessage = document.getElementById('scoreMessage');
+const restartBtn = document.getElementById('restartBtn');
+
+function loadQuestion() {
+  answered = false;
+  nextBtn.style.display = 'none';
+  const current = questions[currentQuestion];
+  questionText.textContent = current.q;
+  counter.textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+  progressFill.style.width = `${(currentQuestion / questions.length) * 100}%`;
+
+  optionsDiv.innerHTML = '';
+  current.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => selectAnswer(idx, btn));
+    optionsDiv.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx, btn) {
+  if (answered) return;
+  answered = true;
+  const current = questions[currentQuestion];
+  const allBtns = optionsDiv.querySelectorAll('.option-btn');
+
+  allBtns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === current.answer) {
+      b.classList.add('correct');
+    } else if (i === idx) {
+      b.classList.add('wrong');
+    }
+  });
+
+  if (idx === current.answer) {
+    score++;
+  }
+
+  nextBtn.style.display = 'block';
+}
+
+nextBtn.addEventListener('click', () => {
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    loadQuestion();
+  } else {
+    showScore();
+  }
+});
+
+function showScore() {
+  progressFill.style.width = '100%';
+  quizScreen.style.display = 'none';
+  scoreScreen.style.display = 'block';
+  scoreNum.textContent = `${score} / ${questions.length}`;
+
+  let message = '';
+  const pct = score / questions.length;
+  if (pct === 1) message = "Perfect score! You're a true park ranger! 🌲";
+  else if (pct >= 0.7) message = "Great job! You really know your parks. 🌿";
+  else if (pct >= 0.4) message = "Not bad! Time for a nature walk to brush up. 🍃";
+  else message = "Time to visit some parks and learn more! 🌱";
+
+  scoreMessage.textContent = message;
+}
+
+restartBtn.addEventListener('click', () => {
+  currentQuestion = 0;
+  score = 0;
+  quizScreen.style.display = 'block';
+  scoreScreen.style.display = 'none';
+  loadQuestion();
+});
+
+loadQuestion();
+</script>
+
+</body>
+</html>
